@@ -170,4 +170,5 @@ if st.button("✅ Finalizar e Enviar Pedido"):
             st.success("🎉 Pedido enviado com sucesso para a cozinha do Restaurante do Brasinha!")
             st.balloons()
         else:
-            st.error("❌ Erro ao registrar pedido. Tente novamente.")
+            st.error(f"❌ Erro ({res.status_code}): {res.text}")
+
