@@ -151,8 +151,45 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# 6. ENVIAR PEDIDO PARA O SUPABASE
+# 6. ENVIAR PEDIDO, EXIBIR PIX E NOTIFICAR NO WHATSAPP
 # ==============================================================================
+CHAVE_PIX_OFICIAL = "CHAVE_PIX_AQUI"
+TITULAR_PIX = "NOME_TITULAR_AQUI"
+
+def enviar_pix_whatsapp(telefone, nome, valor, resumo):
+    token = st.secrets.get("WHATSAPP_TOKEN", "")
+    phone_id = st.secrets.get("WHATSAPP_PHONE_ID", "")
+    if not token or not phone_id or not telefone:
+        return
+
+    numero = "".join(filter(str.isdigit, str(telefone)))
+    if len(numero) in (10, 11):
+        numero = "55" + numero
+
+    mensagem = (
+        f"🔥 *Restaurante do Brasinha*\n\n"
+        f"Olá, *{nome}*! Recebemos o seu pedido:\n"
+        f"_{resumo}_\n\n"
+        f"💠 *Dados para Pagamento Pix:*\n"
+        f"• *Valor:* R$ {valor:.2f}\n"
+        f"• *Chave Pix:* `{CHAVE_PIX_OFICIAL}`\n"
+        f"• *Favorecido:* {TITULAR_PIX}\n\n"
+        f"📲 Por favor, envie o comprovante por aqui assim que concluir o pagamento!"
+    )
+
+    url = f"https://facebook.com{phone_id}/messages"
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": numero,
+        "type": "text",
+        "text": {"body": mensagem}
+    }
+    try:
+        requests.post(url, json=payload, headers=headers, timeout=10)
+    except Exception:
+        pass
+
 if st.button("✅ Finalizar e Enviar Pedido"):
     if not nome_cliente or not whatsapp_cliente:
         st.warning("⚠️ Por favor, preencha seu Nome e WhatsApp para enviarmos o pedido.")
@@ -166,9 +203,18 @@ if st.button("✅ Finalizar e Enviar Pedido"):
             "valor_total": valor_total
         }
         res = requests.post(f"{SUPABASE_URL}/rest/v1/pedidos", json=payload_pedido, headers=headers_supa)
-        if res.status_code == 200 or res.status_code == 201:
+        
+        if res.status_code in (200, 201):
             st.success("🎉 Pedido enviado com sucesso para a cozinha do Restaurante do Brasinha!")
             st.balloons()
+            
+            if pagamento == "Pix":
+                st.divider()
+                st.subheader("💠 Pague agora com Pix")
+                st.write(f"Copie a chave Pix abaixo e transfira o valor de **R$ {valor_total:.2f}**:")
+                st.code(CHAVE_PIX_OFICIAL, language="text")
+                st.caption(f"👤 Favorecido: **{TITULAR_PIX}**")
+                st.info("📲 Também enviamos esses dados para o seu WhatsApp! Envie o comprovante por lá para agilizar a entrega.")
+                enviar_pix_whatsapp(whatsapp_cliente, nome_cliente, valor_total, resumo_final)
         else:
             st.error(f"❌ Erro ({res.status_code}): {res.text}")
-
