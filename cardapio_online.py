@@ -91,9 +91,32 @@ acomp_escolhidos = st.multiselect(
     nomes_acomp,
     default=nomes_acomp[:2] if len(nomes_acomp) >= 2 else nomes_acomp
 )
-
 qtd_marmitas = st.number_input("Quantidade desta marmita:", min_value=1, max_value=20, value=1)
 
+if "carrinho_marmitas" not in st.session_state:
+    st.session_state.carrinho_marmitas = []
+
+preco_marmita_unit = 16.0 if tamanho.startswith("P") else (20.0 if tamanho.startswith("M") else 22.0)
+
+if st.button("➕ Adicionar esta marmita ao pedido", use_container_width=True):
+    acomp_item = ", ".join(acomp_escolhidos) if acomp_escolhidos else "Padrão da casa"
+    tam_item = tamanho[0]
+    subtotal_item = preco_marmita_unit * qtd_marmitas
+    st.session_state.carrinho_marmitas.append({
+        "texto": f"{qtd_marmitas}x {mistura_escolhida} ({tam_item}) [Acomp: {acomp_item}]",
+        "valor": subtotal_item
+    })
+    st.success(f"✅ {qtd_marmitas}x {mistura_escolhida} ({tam_item}) adicionada! Escolha outro sabor acima ou continue abaixo.")
+
+if st.session_state.carrinho_marmitas:
+    st.markdown("#### 🍱 Marmitas adicionadas ao pedido:")
+    for idx, m in enumerate(st.session_state.carrinho_marmitas):
+        col_m, col_del = st.columns([5, 1])
+        col_m.write(f"• **{m['texto']}** — R$ {m['valor']:.2f}")
+        if col_del.button("🗑️", key=f"del_m_{idx}"):
+            st.session_state.carrinho_marmitas.pop(idx)
+            st.rerun()
+            
 st.divider()
 st.subheader("2️⃣ Bebidas e Sucos (Opcional)")
 
@@ -111,11 +134,19 @@ for beb in bebidas:
 # ==============================================================================
 # 5. CÁLCULO DO TOTAL E DADOS DE ENTREGA
 # ==============================================================================
-preco_marmita_unit = 16.0 if tamanho.startswith("P") else (20.0 if tamanho.startswith("M") else 22.0)
-valor_total = (preco_marmita_unit * qtd_marmitas) + valor_bebidas
+if st.session_state.carrinho_marmitas:
+    valor_marmitas_total = sum(m["valor"] for m in st.session_state.carrinho_marmitas)
+    marmitas_str = " + ".join(m["texto"] for m in st.session_state.carrinho_marmitas)
+else:
+    valor_marmitas_total = preco_marmita_unit * qtd_marmitas
+    acomp_str = ", ".join(acomp_escolhidos) if acomp_escolhidos else "Padrão da casa"
+    tam_letra = tamanho[0]
+    marmitas_str = f"{qtd_marmitas}x {mistura_escolhida} ({tam_letra}) [Acomp: {acomp_str}]"
+
+valor_total = valor_marmitas_total + valor_bebidas
 
 st.divider()
-st.subheader("3️⃣ Entrega e Pagamento")
+st.subheader("🚚 Entrega e Pagamento")
 
 nome_cliente = st.text_input("Seu Nome:")
 whatsapp_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 12991317999")
@@ -126,7 +157,17 @@ if modalidade == "Entrega Grátis":
     endereco = st.text_input("Endereço Completo + Ponto de Referência:")
 
 pagamento = st.selectbox("Forma de Pagamento:", ["Pix", "Cartão de Crédito (Maquininha)", "Cartão de Débito (Maquininha)"])
-observacoes = st.text_input("Alguma observação? (Ex: sem cebola, caprichar na farofa)")
+observacoes = st.text_input("Alguma observação? (Ex: sem cebola, caprichar na farofa)", max_chars=150)
+
+# Exibir Resumo Visual
+beb_str = " + ".join(bebidas_selecionadas) if bebidas_selecionadas else "Sem bebidas"
+obs_str = f" | Obs: {observacoes}" if observacoes else ""
+
+resumo_final = (
+    f"Cliente: {nome_cliente} ({whatsapp_cliente}) | "
+    f"Itens: {marmitas_str} + {beb_str} | "
+    f"Modalidade: {modalidade} ({endereco}) | Pagamento: {pagamento}{obs_str}"
+)
 
 # Exibir Resumo Visual
 acomp_str = ", ".join(acomp_escolhidos) if acomp_escolhidos else "Padrão da casa"
