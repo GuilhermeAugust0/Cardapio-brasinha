@@ -239,7 +239,7 @@ def enviar_pix_whatsapp(telefone, nome, valor, resumo):
 if st.button("✅ Finalizar e Enviar Pedido"):
     if not nome_cliente or not whatsapp_cliente:
         st.warning("⚠️ Por favor, preencha seu Nome e WhatsApp para enviarmos o pedido.")
-        elif modalidade == "Entrega Grátis" and (not rua.strip() or not numero_casa.strip() or not bairro.strip()):
+    elif modalidade == "Entrega Grátis" and (not rua.strip() or not numero_casa.strip() or not bairro.strip()):
         st.warning("⚠️ Por favor, preencha Rua, Número e Bairro para entrega.")
     else:
         payload_pedido = {
