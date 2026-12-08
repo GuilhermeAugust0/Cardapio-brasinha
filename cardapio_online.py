@@ -152,9 +152,16 @@ nome_cliente = st.text_input("Seu Nome:")
 whatsapp_cliente = st.text_input("Seu WhatsApp (com DDD):", placeholder="Ex: 12991317999")
 modalidade = st.radio("Como deseja receber?", ["Entrega Grátis", "Retirada no Balcão"], horizontal=True)
 
-endereco = "Retirada no Balcão"
+endereco_formatado = "Retirada no Balcão"
+rua = numero_casa = bairro = referencia = ""
 if modalidade == "Entrega Grátis":
-    endereco = st.text_input("Endereço Completo + Ponto de Referência:")
+    col_rua, col_num = st.columns([3, 1])
+    rua = col_rua.text_input("Nome da Rua / Avenida:")
+    numero_casa = col_num.text_input("Número:")
+    col_bairro, col_ref = st.columns(2)
+    bairro = col_bairro.text_input("Bairro:")
+    referencia = col_ref.text_input("Ponto de Referência:")
+    endereco_formatado = f"Rua: {rua}\nNumero: {numero_casa}\nBairro: {bairro}\nRef: {referencia or 'Sem referencia'}"
 
 pagamento = st.selectbox(
     "Forma de Pagamento:",
@@ -173,29 +180,18 @@ beb_str = " + ".join(bebidas_selecionadas) if bebidas_selecionadas else "Sem beb
 obs_str = f" | Obs: {observacoes}" if observacoes else ""
 
 resumo_final = (
-    f"Cliente: {nome_cliente} ({whatsapp_cliente}) | "
-    f"Itens: {marmitas_str} + {beb_str} | "
-    f"Modalidade: {modalidade} ({endereco}) | Pagamento: {pagamento}{troco_str}{obs_str}"
-)
-
-# Exibir Resumo Visual
-acomp_str = ", ".join(acomp_escolhidos) if acomp_escolhidos else "Padrão da casa"
-beb_str = " + ".join(bebidas_selecionadas) if bebidas_selecionadas else "Sem bebidas"
-tam_letra = tamanho[0]
-
-resumo_final = (
-    f"Cliente: {nome_cliente} ({whatsapp_cliente}) | "
-    f"Itens: {qtd_marmitas}x {mistura_escolhida} ({tam_letra}) [Acomp: {acomp_str}] + {beb_str} | "
-    f"Modalidade: {modalidade} ({endereco}) | Pagamento: {pagamento} | "
-    f"Obs: {observacoes or 'Nenhuma'} | Total: R$ {valor_total:.2f}"
+    f"Cliente: {nome_cliente} ({whatsapp_cliente})\n"
+    f"Itens: {marmitas_str} + {beb_str}\n"
+    f"Pagamento: {pagamento}{troco_str}{obs_str}\n"
+    f"{endereco_formatado}"
 )
 
 st.markdown(f"""
     <div class='box-resumo'>
         <h4>🧾 Resumo do Pedido</h4>
-        <p style='margin:2px 0;'><b>Marmita:</b> {qtd_marmitas}x {mistura_escolhida} (Tam. {tam_letra})</p>
-        <p style='margin:2px 0;'><b>Acompanhamentos:</b> {acomp_str}</p>
+        <p style='margin:2px 0;'><b>Itens:</b> {marmitas_str}</p>
         <p style='margin:2px 0;'><b>Bebidas:</b> {beb_str}</p>
+        <p style='margin:2px 0;'><b>Entrega:</b> {endereco_formatado.replace(chr(10), ' | ')}</p>
         <h3 style='color:#FF4B1F; margin-top:10px;'>Total: R$ {valor_total:.2f}</h3>
     </div>
 """, unsafe_allow_html=True)
@@ -243,8 +239,8 @@ def enviar_pix_whatsapp(telefone, nome, valor, resumo):
 if st.button("✅ Finalizar e Enviar Pedido"):
     if not nome_cliente or not whatsapp_cliente:
         st.warning("⚠️ Por favor, preencha seu Nome e WhatsApp para enviarmos o pedido.")
-    elif modalidade == "Entrega Grátis" and not endereco:
-        st.warning("⚠️ Por favor, informe o endereço completo para entrega.")
+        elif modalidade == "Entrega Grátis" and (not rua.strip() or not numero_casa.strip() or not bairro.strip()):
+        st.warning("⚠️ Por favor, preencha Rua, Número e Bairro para entrega.")
     else:
         payload_pedido = {
             "cliente_whatsapp": whatsapp_cliente,
