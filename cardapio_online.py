@@ -203,8 +203,8 @@ st.markdown(f"""
 # ==============================================================================
 # 6. ENVIAR PEDIDO, EXIBIR PIX E NOTIFICAR NO WHATSAPP
 # ==============================================================================
-CHAVE_PIX_OFICIAL = "CHAVE_PIX_AQUI"
-TITULAR_PIX = "NOME_TITULAR_AQUI"
+CHAVE_PIX_OFICIAL = "012991587902"
+TITULAR_PIX = "Ewerton Lima de Moura"
 
 def enviar_pix_whatsapp(telefone, nome, valor, resumo):
     token = st.secrets.get("WHATSAPP_TOKEN", "")
@@ -222,8 +222,8 @@ def enviar_pix_whatsapp(telefone, nome, valor, resumo):
         f"_{resumo}_\n\n"
         f"💠 *Dados para Pagamento Pix:*\n"
         f"• *Valor:* R$ {valor:.2f}\n"
-        f"• *Chave Pix:* `{012991587902}`\n"
-        f"• *Favorecido:* {Ewerton Lima de Moura}\n\n"
+        f"• *Chave Pix:* `{CHAVE_PIX_OFICIAL}`\n"
+        f"• *Favorecido:* {NOME_TITULAR_AQUI}\n\n"
         f"📲 Por favor, envie o comprovante por aqui assim que concluir o pagamento!"
     )
 
