@@ -156,7 +156,16 @@ endereco = "Retirada no Balcão"
 if modalidade == "Entrega Grátis":
     endereco = st.text_input("Endereço Completo + Ponto de Referência:")
 
-pagamento = st.selectbox("Forma de Pagamento:", ["Pix", "Cartão de Crédito (Maquininha)", "Cartão de Débito (Maquininha)"])
+pagamento = st.selectbox(
+    "Forma de Pagamento:",
+    ["Pix", "Dinheiro", "Cartão de Crédito (Maquininha)", "Cartão de Débito (Maquininha)"]
+)
+
+troco_str = ""
+if pagamento == "Dinheiro":
+    troco_para = st.text_input("Precisa de troco? Se sim, para qual valor?", placeholder="Ex: Troco para R$ 50,00 (ou deixe em branco)")
+    troco_str = f" ({troco_para})" if troco_para.strip() else " (Sem troco)"
+
 observacoes = st.text_input("Alguma observação? (Ex: sem cebola, caprichar na farofa)", max_chars=150)
 
 # Exibir Resumo Visual
@@ -166,7 +175,7 @@ obs_str = f" | Obs: {observacoes}" if observacoes else ""
 resumo_final = (
     f"Cliente: {nome_cliente} ({whatsapp_cliente}) | "
     f"Itens: {marmitas_str} + {beb_str} | "
-    f"Modalidade: {modalidade} ({endereco}) | Pagamento: {pagamento}{obs_str}"
+    f"Modalidade: {modalidade} ({endereco}) | Pagamento: {pagamento}{troco_str}{obs_str}"
 )
 
 # Exibir Resumo Visual
@@ -213,8 +222,8 @@ def enviar_pix_whatsapp(telefone, nome, valor, resumo):
         f"_{resumo}_\n\n"
         f"💠 *Dados para Pagamento Pix:*\n"
         f"• *Valor:* R$ {valor:.2f}\n"
-        f"• *Chave Pix:* `{CHAVE_PIX_OFICIAL}`\n"
-        f"• *Favorecido:* {TITULAR_PIX}\n\n"
+        f"• *Chave Pix:* `{012991587902}`\n"
+        f"• *Favorecido:* {Ewerton Lima de Moura}\n\n"
         f"📲 Por favor, envie o comprovante por aqui assim que concluir o pagamento!"
     )
 
