@@ -199,7 +199,7 @@ st.markdown(f"""
 # ==============================================================================
 # 6. ENVIAR PEDIDO, EXIBIR PIX E NOTIFICAR NO WHATSAPP
 # ==============================================================================
-CHAVE_PIX_OFICIAL = "012991587902"
+CHAVE_PIX_OFICIAL = "12991587902"
 TITULAR_PIX = "Ewerton Lima de Moura"
 
 def enviar_pix_whatsapp(telefone, nome, valor, resumo):
